@@ -178,6 +178,30 @@ describe('run', () => {
       expect(reports.flat().join('\n')).toContain('fake-llm');
     });
 
+    it('skips vacancies without a description (title-only alert mails): nothing to explain', async () => {
+      const titleOnly: RawItem = {
+        source: 'fake',
+        url: 'https://jobs.example.com/vacancies/777',
+        title: 'Senior Node.js Engineer',
+        location: 'remote',
+      };
+      const asked: string[] = [];
+      const { opts, send, lines } = options({
+        sources: [new FakeSource([...SAMPLE_ITEMS, titleOnly])],
+        llm: llm(async (req) => {
+          asked.push(req.user);
+          return { value: { fit: 'ok' } };
+        }),
+      });
+      expect((await run(opts)).sent).toBe(3);
+      expect(asked).toHaveLength(2);
+      const titleOnlyMsg = send.mock.calls
+        .map((c) => c[0])
+        .find((m) => m.vacancies.some((v) => v.url.endsWith('/777')));
+      expect(titleOnlyMsg?.text).not.toContain('💡');
+      expect(lines.some((l) => l.includes('ok 2 · failed 0 · skipped 0'))).toBe(true);
+    });
+
     it('a broken explainer still sends the digest, without line 4, and alerts once', async () => {
       const { opts, send } = options({
         llm: llm(async () => {

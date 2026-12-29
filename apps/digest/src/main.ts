@@ -92,9 +92,12 @@ export async function run(o: RunOptions): Promise<RunSummary> {
   const ranked = rank(fresh, o.profile);
   let items = ranked;
   let explainProblem = o.llmConfigError;
-  if (o.llm && ranked.length > 0) {
-    const explained = await explainAll(ranked, o.profile, o.llm, o.explainOptions);
-    items = explained.items;
+  // A title-only vacancy (job-alert e-mail) gives the model nothing to read: it would only make things up.
+  const explainable = ranked.filter((r) => r.vacancy.description?.trim());
+  if (o.llm && explainable.length > 0) {
+    const explained = await explainAll(explainable, o.profile, o.llm, o.explainOptions);
+    const answers = new Map(explainable.map((r, i) => [r, explained.items[i] ?? r]));
+    items = ranked.map((r) => answers.get(r) ?? r);
     const lines = statsReport(explained.stats).map(redact);
     for (const line of lines) o.log(line);
     if (o.report)
@@ -103,7 +106,7 @@ export async function run(o: RunOptions): Promise<RunSummary> {
     const { ok, failed: broken, stopped, firstError } = explained.stats;
     if (broken > 0 && (ok === 0 || stopped))
       explainProblem = redact(
-        `${ranked.length - ok} з ${ranked.length} без пояснення (${firstError ?? 'error'})`,
+        `${explainable.length - ok} з ${explainable.length} без пояснення (${firstError ?? 'error'})`,
       );
   }
   const messages = formatDigest(items, { date: o.now });

@@ -1,13 +1,13 @@
 # Applyra — Working Context
 
 > Living map for AI agents and humans. Terse and current; update in the same change that alters structure,
-> commands or decisions. Last updated: 2026-11-23 (ADR 005 fit explanations via Workers AI)
+> commands or decisions. Last updated: 2026-12-29 (source `email` live; no fit notes for title-only items)
 
 ## 1. Status
 
 Digest (ADR 001): package `apps/digest`. Pipeline, profile filter/score, dedup, Telegram format/send,
-state file, CLI and `digest.yml` cron work and are tested; sources: DOU + Djinni RSS (Node.js + Fullstack feeds; repo variable `DIGEST_SOURCES=dou,djinni`). Source `email`
-(job-alert mails over IMAP) is in, waiting for the mailbox. Next: check the alert parser on real mails.
+state file, CLI and `digest.yml` cron work and are tested; sources: DOU + Djinni RSS (Node.js + Fullstack feeds; env variable `DIGEST_SOURCES=dou,djinni,email`). Source `email`
+(job-alert mails over IMAP) is live since 2026-12-29: a dry run on real robota.ua mails parsed 97 items. Next: anonymised real-mail fixtures; Work.ua alerts not subscribed yet.
 
 ## 2. Repo map
 
@@ -28,7 +28,7 @@ state file, CLI and `digest.yml` cron work and are tested; sources: DOU + Djinni
 | fake | ✅ dry-run only (`--source=fake`) |
 | DOU RSS (`dou`) | ✅ Node.js + Fullstack, remote; fields parsed from the title |
 | Djinni RSS (`djinni`) | ✅ Node.js + Fullstack, remote, 2y+; feed rejected if any item lacks the keyword category |
-| e-mail alerts (`email`) | ✅ code; needs the mailbox + `IMAP_USER`/`IMAP_PASSWORD` secrets — Work.ua, robota.ua, LinkedIn via IMAP (`sources/email.ts`, parser `alerts.ts`); parser not yet checked against real mails |
+| e-mail alerts (`email`) | ✅ live — Work.ua, robota.ua, LinkedIn via IMAP (`sources/email.ts`, parser `alerts.ts`); checked on real robota.ua mails (title + link only, no fit notes) |
 
 ## 4. Commands
 

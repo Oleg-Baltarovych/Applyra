@@ -48,7 +48,7 @@ items rank on the title (level/remote often "unclear"). Env: `IMAP_USER`, `IMAP_
    Skips anything in the sent state and repeats within the batch (posts with a company first, then first wins).
 4. **filter + score** (`filter.ts`) — hard rejects, then a score with reasons and caveats (§4).
    **explain** (optional, ADR 005; `explain.ts` pure, `workers-ai.ts` I/O) — when `CLOUDFLARE_ACCOUNT_ID` and
-   `CLOUDFLARE_AI_TOKEN` are set, one Workers AI call per ranked vacancy (`@cf/meta/llama-3.3-70b-instruct-fp8-fast`,
+   `CLOUDFLARE_AI_TOKEN` are set, one Workers AI call per ranked vacancy that has a description (title-only alert-mail items get none) (`@cf/meta/llama-3.3-70b-instruct-fp8-fast`,
    JSON schema) returns `fit` (≤ 160 chars) and an optional `risk` (≤ 100), in Ukrainian. Input: profile preferences
    + title, company, salary, location, description cut to 3 000 chars, as data in a delimited user message. Output
    is schema-checked, stripped of urls/markup and capped; anything else = no explanation. A guessed `risk`
